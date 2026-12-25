@@ -65,9 +65,11 @@ struct ContentView: View {
 
                     rightMapControls
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                 .padding(.horizontal, 14)
                 .padding(.bottom, 14)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background(WaikikiTheme.abyss)
         .onReceive(dayCycleTimer) { _ in

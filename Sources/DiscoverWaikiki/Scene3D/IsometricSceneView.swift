@@ -204,13 +204,13 @@ struct IsometricSceneView: NSViewRepresentable {
         private var curZ: Float = -55.0
         private var curLogDist: Float = log(42.0)
         private var curPitch: Float = -0.62
-        private var curYaw: Float = 0.36
+        private var curYaw: Float = 0.0
 
         private var targetX: Float = -24.0
         private var targetZ: Float = -55.0
         private var targetLogDist: Float = log(42.0)
         private var targetPitch: Float = -0.62
-        private var targetYaw: Float = 0.36
+        private var targetYaw: Float = 0.0
 
         // Inertia velocity for silky flick-panning
         private var panVelX: Float = 0

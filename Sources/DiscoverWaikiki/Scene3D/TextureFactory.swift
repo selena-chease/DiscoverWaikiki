@@ -171,14 +171,93 @@ enum TextureFactory {
         return makeImage(key: "terrain_\(key)", width: 256, height: 256) { ctx, sz in
             ctx.setFillColor(base.cgColor)
             ctx.fill(CGRect(origin: .zero, size: sz))
-            var seed: UInt64 = 998877
+            var seed: UInt64 = 998877 &+ UInt64(key.hashValue & 0xFFFF)
+            for _ in 0..<360 {
+                seed = seed &* 6364136223846793005 &+ 1
+                let x = CGFloat((seed >> 20) & 0xFF)
+                seed = seed &* 6364136223846793005 &+ 1
+                let y = CGFloat((seed >> 20) & 0xFF)
+                let r: CGFloat = 4 + CGFloat((seed >> 8) & 0xF)
+                let roll = (seed >> 16) & 0x3
+                if roll == 0 {
+                    ctx.setFillColor(NSColor.black.withAlphaComponent(0.10).cgColor)
+                } else {
+                    ctx.setFillColor(highlight.withAlphaComponent(0.24).cgColor)
+                }
+                ctx.fillEllipse(in: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2))
+            }
+        }
+    }
+
+    static func biomeWetland() -> NSImage {
+        return makeImage(key: "biome_wetland", width: 256, height: 256) { ctx, sz in
+            ctx.setFillColor(NSColor(calibratedRed: 0.16, green: 0.42, blue: 0.29, alpha: 1).cgColor)
+            ctx.fill(CGRect(origin: .zero, size: sz))
+            var seed: UInt64 = 445566
+            for _ in 0..<180 {
+                seed = seed &* 6364136223846793005 &+ 1
+                let x = CGFloat((seed >> 20) & 0xFF)
+                seed = seed &* 6364136223846793005 &+ 1
+                let y = CGFloat((seed >> 20) & 0xFF)
+                let rx: CGFloat = 7 + CGFloat((seed >> 10) & 0x13)
+                let ry: CGFloat = 4 + CGFloat((seed >> 6) & 0xB)
+                let isPool = ((seed >> 16) & 0x3) == 0
+                if isPool {
+                    ctx.setFillColor(NSColor(calibratedRed: 0.12, green: 0.56, blue: 0.66, alpha: 0.48).cgColor)
+                } else {
+                    ctx.setFillColor(NSColor(calibratedRed: 0.30, green: 0.58, blue: 0.36, alpha: 0.28).cgColor)
+                }
+                ctx.fillEllipse(in: CGRect(x: x - rx, y: y - ry, width: rx * 2, height: ry * 2))
+            }
+        }
+    }
+
+    static func biomeSavanna(golden: Bool) -> NSImage {
+        return makeImage(key: "biome_savanna_\(golden)", width: 256, height: 256) { ctx, sz in
+            let base = golden
+                ? NSColor(calibratedRed: 0.46, green: 0.50, blue: 0.24, alpha: 1)
+                : NSColor(calibratedRed: 0.36, green: 0.48, blue: 0.24, alpha: 1)
+            ctx.setFillColor(base.cgColor)
+            ctx.fill(CGRect(origin: .zero, size: sz))
+            var seed: UInt64 = 778899
             for _ in 0..<320 {
                 seed = seed &* 6364136223846793005 &+ 1
                 let x = CGFloat((seed >> 20) & 0xFF)
                 seed = seed &* 6364136223846793005 &+ 1
                 let y = CGFloat((seed >> 20) & 0xFF)
-                let r: CGFloat = 5 + CGFloat((seed >> 8) & 0xF)
-                ctx.setFillColor(highlight.withAlphaComponent(0.22).cgColor)
+                let r: CGFloat = 4 + CGFloat((seed >> 8) & 0xE)
+                let roll = (seed >> 14) & 0x7
+                if roll == 0 {
+                    ctx.setFillColor(NSColor(calibratedRed: 0.90, green: 0.74, blue: 0.28, alpha: golden ? 0.38 : 0.22).cgColor)
+                } else if roll < 4 {
+                    ctx.setFillColor(NSColor(calibratedRed: 0.56, green: 0.62, blue: 0.30, alpha: 0.25).cgColor)
+                } else {
+                    ctx.setFillColor(NSColor(calibratedRed: 0.24, green: 0.38, blue: 0.20, alpha: 0.24).cgColor)
+                }
+                ctx.fillEllipse(in: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2))
+            }
+        }
+    }
+
+    static func biomeCaatingaDunes() -> NSImage {
+        return makeImage(key: "biome_caatinga", width: 256, height: 256) { ctx, sz in
+            ctx.setFillColor(NSColor(calibratedRed: 0.62, green: 0.54, blue: 0.34, alpha: 1).cgColor)
+            ctx.fill(CGRect(origin: .zero, size: sz))
+            var seed: UInt64 = 223344
+            for _ in 0..<280 {
+                seed = seed &* 6364136223846793005 &+ 1
+                let x = CGFloat((seed >> 20) & 0xFF)
+                seed = seed &* 6364136223846793005 &+ 1
+                let y = CGFloat((seed >> 20) & 0xFF)
+                let r: CGFloat = 5 + CGFloat((seed >> 8) & 0x11)
+                let roll = (seed >> 15) & 0x3
+                if roll == 0 {
+                    ctx.setFillColor(NSColor(calibratedRed: 0.86, green: 0.78, blue: 0.58, alpha: 0.30).cgColor)
+                } else if roll == 1 {
+                    ctx.setFillColor(NSColor(calibratedRed: 0.44, green: 0.48, blue: 0.28, alpha: 0.25).cgColor)
+                } else {
+                    ctx.setFillColor(NSColor(calibratedRed: 0.72, green: 0.56, blue: 0.36, alpha: 0.24).cgColor)
+                }
                 ctx.fillEllipse(in: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2))
             }
         }
@@ -202,6 +281,106 @@ enum TextureFactory {
             ctx.setFillColor(NSColor(calibratedRed: 0.96, green: 0.77, blue: 0.43, alpha: 0.85).cgColor)
             ctx.fill(CGRect(x: 0, y: 4, width: sz.width, height: 3))
             ctx.fill(CGRect(x: 0, y: sz.height - 7, width: sz.width, height: 3))
+        }
+    }
+
+    static func highwayAsphalt() -> NSImage {
+        return makeImage(key: "highway_asphalt", width: 128, height: 256) { ctx, sz in
+            // Dark charcoal asphalt base
+            ctx.setFillColor(NSColor(calibratedRed: 0.16, green: 0.17, blue: 0.19, alpha: 1).cgColor)
+            ctx.fill(CGRect(origin: .zero, size: sz))
+
+            // Subtle asphalt aggregate texture
+            var seed: UInt64 = 314159
+            for _ in 0..<420 {
+                seed = seed &* 6364136223846793005 &+ 1442695040888963407
+                let x = CGFloat((seed >> 24) & 0x7F)
+                seed = seed &* 6364136223846793005 &+ 1
+                let y = CGFloat((seed >> 24) & 0xFF)
+                let shade = 0.12 + CGFloat((seed >> 12) & 0x1F) / 255.0
+                ctx.setFillColor(NSColor(calibratedWhite: shade, alpha: 0.55).cgColor)
+                ctx.fill(CGRect(x: x, y: y, width: 2, height: 2))
+            }
+
+            // Concrete shoulder curbs on left & right edges
+            ctx.setFillColor(NSColor(calibratedRed: 0.42, green: 0.44, blue: 0.46, alpha: 1).cgColor)
+            ctx.fill(CGRect(x: 0, y: 0, width: 8, height: sz.height))
+            ctx.fill(CGRect(x: sz.width - 8, y: 0, width: 8, height: sz.height))
+
+            // Crisp white outer lane lines
+            ctx.setFillColor(NSColor(calibratedWhite: 0.92, alpha: 0.9).cgColor)
+            ctx.fill(CGRect(x: 13, y: 0, width: 4, height: sz.height))
+            ctx.fill(CGRect(x: sz.width - 17, y: 0, width: 4, height: sz.height))
+
+            // Dashed golden-yellow highway centerline
+            ctx.setFillColor(NSColor(calibratedRed: 0.96, green: 0.78, blue: 0.25, alpha: 0.95).cgColor)
+            for y in stride(from: 8.0, through: sz.height - 12.0, by: 42.0) {
+                ctx.fill(CGRect(x: sz.width / 2 - 2.5, y: y, width: 5, height: 22))
+            }
+        }
+    }
+
+    static func railTrackBed() -> NSImage {
+        return makeImage(key: "rail_track_bed", width: 128, height: 256) { ctx, sz in
+            // Crushed stone ballast base
+            ctx.setFillColor(NSColor(calibratedRed: 0.30, green: 0.28, blue: 0.26, alpha: 1).cgColor)
+            ctx.fill(CGRect(origin: .zero, size: sz))
+
+            // Subtle gravel speckle
+            var seed: UInt64 = 556677
+            for _ in 0..<450 {
+                seed = seed &* 6364136223846793005 &+ 1442695040888963407
+                let x = CGFloat((seed >> 24) & 0x7F)
+                seed = seed &* 6364136223846793005 &+ 1
+                let y = CGFloat((seed >> 24) & 0xFF)
+                let v = 0.22 + CGFloat((seed >> 10) & 0x3F) / 255.0
+                ctx.setFillColor(NSColor(calibratedRed: v, green: v * 0.96, blue: v * 0.90, alpha: 0.6).cgColor)
+                ctx.fill(CGRect(x: x, y: y, width: 2.5, height: 2.5))
+            }
+
+            // Wooden / concrete sleepers (crossties)
+            ctx.setFillColor(NSColor(calibratedRed: 0.22, green: 0.16, blue: 0.12, alpha: 0.95).cgColor)
+            for y in stride(from: 4.0, through: sz.height - 4.0, by: 16.0) {
+                ctx.fill(CGRect(x: 14, y: y, width: sz.width - 28, height: 6))
+            }
+
+            // Parallel gleaming steel rails
+            ctx.setFillColor(NSColor(calibratedRed: 0.78, green: 0.83, blue: 0.88, alpha: 1).cgColor)
+            ctx.fill(CGRect(x: 32, y: 0, width: 8, height: sz.height))
+            ctx.fill(CGRect(x: sz.width - 40, y: 0, width: 8, height: sz.height))
+
+            // Bright specular rail crown highlights
+            ctx.setFillColor(NSColor(calibratedWhite: 0.96, alpha: 0.9).cgColor)
+            ctx.fill(CGRect(x: 35, y: 0, width: 2.5, height: sz.height))
+            ctx.fill(CGRect(x: sz.width - 37.5, y: 0, width: 2.5, height: sz.height))
+        }
+    }
+
+    static func maglevGuideway() -> NSImage {
+        return makeImage(key: "maglev_guideway", width: 128, height: 256) { ctx, sz in
+            // Sleek light-concrete elevated guideway slab
+            ctx.setFillColor(NSColor(calibratedRed: 0.42, green: 0.46, blue: 0.50, alpha: 1).cgColor)
+            ctx.fill(CGRect(origin: .zero, size: sz))
+
+            // Concrete deck expansion joints
+            ctx.setFillColor(NSColor(calibratedWhite: 0.25, alpha: 0.55).cgColor)
+            for y in stride(from: 0.0, through: sz.height, by: 32.0) {
+                ctx.fill(CGRect(x: 0, y: y, width: sz.width, height: 2))
+            }
+
+            // Side safety parapets
+            ctx.setFillColor(NSColor(calibratedRed: 0.62, green: 0.67, blue: 0.72, alpha: 1).cgColor)
+            ctx.fill(CGRect(x: 0, y: 0, width: 10, height: sz.height))
+            ctx.fill(CGRect(x: sz.width - 10, y: 0, width: 10, height: sz.height))
+
+            // Twin metallic induction rails
+            ctx.setFillColor(NSColor(calibratedRed: 0.82, green: 0.88, blue: 0.94, alpha: 1).cgColor)
+            ctx.fill(CGRect(x: 28, y: 0, width: 9, height: sz.height))
+            ctx.fill(CGRect(x: sz.width - 37, y: 0, width: 9, height: sz.height))
+
+            // Center electromagnetic coil strip
+            ctx.setFillColor(NSColor(calibratedRed: 0.14, green: 0.72, blue: 0.88, alpha: 0.85).cgColor)
+            ctx.fill(CGRect(x: sz.width / 2 - 4, y: 0, width: 8, height: sz.height))
         }
     }
 }

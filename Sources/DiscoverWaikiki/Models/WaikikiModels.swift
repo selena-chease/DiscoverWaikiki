@@ -57,12 +57,12 @@ enum MapRegionFocus: String, CaseIterable, Identifiable {
     // (x, z, distance, pitchRadians, yawRadians)
     var cameraPreset: (x: Float, z: Float, distance: Float, pitch: Float, yaw: Float) {
         switch self {
-        case .fullNation: return (2.0, 2.0, 175.0, -0.78, 0.32)
-        case .novaAurelia: return (-29.5, -57.5, 22.0, -0.60, 0.48)
-        case .caribbean: return (-5.0, -52.0, 74.0, -0.68, 0.25)
-        case .haitiSki: return (39.0, -41.0, 32.0, -0.58, -0.35)
-        case .amazonia: return (-2.0, 4.0, 76.0, -0.68, 0.28)
-        case .rioAndSouth: return (22.0, 56.0, 62.0, -0.64, 0.36)
+        case .fullNation: return (2.0, 2.0, 175.0, -0.78, 0.0)
+        case .novaAurelia: return (-29.5, -57.5, 22.0, -0.60, 0.0)
+        case .caribbean: return (-5.0, -52.0, 74.0, -0.68, 0.0)
+        case .haitiSki: return (39.0, -41.0, 32.0, -0.58, 0.0)
+        case .amazonia: return (-2.0, 4.0, 76.0, -0.68, 0.0)
+        case .rioAndSouth: return (22.0, 56.0, 62.0, -0.64, 0.0)
         }
     }
 }
@@ -70,8 +70,8 @@ enum MapRegionFocus: String, CaseIterable, Identifiable {
 enum TransitLayer: String, CaseIterable, Identifiable {
     case aviation = "Flights"
     case maritime = "Cruises and Ferries"
-    case rail = "Maglev and Hyperloop"
-    case urban = "City Metro and Cable"
+    case rail = "Trains and Maglev"
+    case urban = "Roads and City Traffic"
 
     var id: String { rawValue }
 
@@ -80,7 +80,7 @@ enum TransitLayer: String, CaseIterable, Identifiable {
         case .aviation: return "Air"
         case .maritime: return "Sea"
         case .rail: return "Rail"
-        case .urban: return "City"
+        case .urban: return "Road"
         }
     }
 
@@ -88,8 +88,8 @@ enum TransitLayer: String, CaseIterable, Identifiable {
         switch self {
         case .aviation: return "airplane"
         case .maritime: return "ferry.fill"
-        case .rail: return "tram.tunnel.fill"
-        case .urban: return "bus.fill"
+        case .rail: return "tram.fill"
+        case .urban: return "car.fill"
         }
     }
 

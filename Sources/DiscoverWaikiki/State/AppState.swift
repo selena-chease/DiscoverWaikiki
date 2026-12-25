@@ -5,7 +5,7 @@ final class CameraTelemetry: ObservableObject {
     @Published var x: Float = -24.0
     @Published var z: Float = -55.0
     @Published var distance: Float = 42.0
-    @Published var yaw: Float = 0.36
+    @Published var yaw: Float = 0.0
 
     func update(x: Float, z: Float, distance: Float, yaw: Float) {
         if abs(self.x - x) > 0.003 || abs(self.z - z) > 0.003 || abs(self.distance - distance) > 0.008 || abs(self.yaw - yaw) > 0.003 {
@@ -38,7 +38,7 @@ final class AppState: ObservableObject {
     @Published var autoOrbit: Bool = false
 
     @Published var selectedSight: WaikikiSight? = WaikikiData.sight(by: "sky-city")
-    @Published var itineraryIDs: [String] = WaikikiData.curatedTrip(for: .winter)
+    @Published var itineraryIDs: [String] = []
 
     // Dedicated high-frequency telemetry observed only by MiniMapRadarView (zero ContentView re-renders!)
     let telemetry = CameraTelemetry()

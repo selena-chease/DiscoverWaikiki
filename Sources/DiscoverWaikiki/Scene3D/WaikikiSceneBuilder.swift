@@ -13,6 +13,7 @@ enum WaikikiSceneBuilder {
         buildOcean(in: root)
         buildExtrudedGeography(in: root)
         buildRivers(in: root)
+        buildRoadNetworks(in: root)
         buildNovaAureliaMetropolis(in: root)
         buildCaribbeanLandmarks(in: root, season: season)
         buildSouthAmericaLandmarks(in: root, season: season)
@@ -992,151 +993,1112 @@ enum WaikikiSceneBuilder {
         root.addChildNode(andes)
     }
 
+    // MARK: - Realistic Inter-City Road & Bridge Network
+    private static func buildRoadNetworks(in root: SCNNode) {
+        let roads = SCNNode()
+        roads.name = "roadNetworkGroup"
+
+        // 1. Waikiki / Cuba Trans-Island Expressway (Viñales -> Nova Aurelia -> El Nicho -> William IV -> Santiago)
+        addRoadCorridor(
+            in: roads,
+            points: [
+                (-46.0, 0.59, -59.9),
+                (-35.8, 0.59, -60.8),
+                (-33.6, 0.59, -62.9),
+                (-31.1, 0.59, -62.4),
+                (-26.8, 0.59, -60.0),
+                (-22.2, 0.59, -58.4),
+                (-14.5, 0.59, -55.8),
+                (-0.9, 0.59, -51.0),
+                (5.3, 0.59, -41.4)
+            ],
+            width: 0.44
+        )
+
+        // 2. Nova Aurelia Metropolitan Boulevards & Waterfront Arterials
+        addRoadCorridor(
+            in: roads,
+            points: [
+                (-35.8, 0.59, -60.8),
+                (-32.2, 0.59, -57.6),
+                (-29.9, 0.59, -56.9),
+                (-28.2, 0.59, -56.1),
+                (-26.8, 0.59, -60.0)
+            ],
+            width: 0.36
+        )
+        addRoadCorridor(
+            in: roads,
+            points: [
+                (-31.1, 0.59, -62.4),
+                (-29.9, 0.59, -56.9),
+                (-22.2, 0.59, -58.4)
+            ],
+            width: 0.34
+        )
+
+        // 3. Over-Water Bridges & Causeways to Palm Island and World Islands
+        addBridgeRoad(
+            in: roads,
+            from: (-32.2, 0.59, -57.6),
+            to: (-32.6, 0.24, -52.4),
+            width: 0.34
+        )
+        addBridgeRoad(
+            in: roads,
+            from: (-28.2, 0.59, -56.1),
+            to: (-25.8, 0.24, -51.8),
+            width: 0.34
+        )
+
+        // 4. Hispaniola Alpine & Coastal Highway (Haiti Glacier <-> Lago Enriquillo)
+        addRoadCorridor(
+            in: roads,
+            points: [
+                (34.5, 0.65, -42.5),
+                (41.0, 0.65, -40.8),
+                (47.0, 0.65, -38.8)
+            ],
+            width: 0.40
+        )
+
+        // 5. South America Continental Highway System (Amazonia & Brazilia)
+        // Northern & Atlantic Coastal Highway: Belém -> Lençóis -> Chapada -> Rio
+        addRoadCorridor(
+            in: roads,
+            points: [
+                (16.9, 0.58, -4.8),
+                (28.5, 0.56, -1.5),
+                (35.0, 0.64, 14.0),
+                (37.5, 0.75, 29.5),
+                (35.0, 0.72, 43.0),
+                (31.1, 0.71, 56.4)
+            ],
+            width: 0.46
+        )
+
+        // Trans-Amazonia & Highland Spine: Mount Roraima -> Manaus -> Pantanal -> Brasília
+        addRoadCorridor(
+            in: roads,
+            points: [
+                (-16.7, 0.91, -14.2),
+                (-15.5, 0.64, -6.0),
+                (-14.5, 0.58, 1.7),
+                (-11.0, 0.60, 17.5),
+                (-4.2, 0.68, 34.5),
+                (8.0, 0.73, 35.0),
+                (19.9, 0.79, 35.1)
+            ],
+            width: 0.44
+        )
+
+        // Belém -> Brasília -> Chapada East-West Corridor
+        addRoadCorridor(
+            in: roads,
+            points: [
+                (16.9, 0.58, -4.8),
+                (18.5, 0.66, 15.0),
+                (19.9, 0.79, 35.1),
+                (37.5, 0.75, 29.5)
+            ],
+            width: 0.42
+        )
+
+        // Southern Megacity Expressway: Brasília -> São Paulo -> Rio de Janeiro
+        addRoadCorridor(
+            in: roads,
+            points: [
+                (19.9, 0.79, 35.1),
+                (19.2, 0.78, 46.0),
+                (18.6, 0.77, 56.9),
+                (24.8, 0.74, 56.7),
+                (31.1, 0.71, 56.4)
+            ],
+            width: 0.48
+        )
+
+        // Southern Cataracts & Alpine Highway: São Paulo -> Rio Esmeralda -> Andes Val d'Aurelia
+        addRoadCorridor(
+            in: roads,
+            points: [
+                (18.6, 0.77, 56.9),
+                (11.5, 0.76, 60.2),
+                (4.7, 0.76, 62.9),
+                (6.8, 0.74, 69.5),
+                (8.5, 0.72, 75.5)
+            ],
+            width: 0.44
+        )
+
+        // Pantanal -> Rio Esmeralda Scenic Highway
+        addRoadCorridor(
+            in: roads,
+            points: [
+                (-4.2, 0.68, 34.5),
+                (0.5, 0.70, 49.0),
+                (4.7, 0.76, 62.9)
+            ],
+            width: 0.40
+        )
+
+        root.addChildNode(roads)
+    }
+
+    private static func addRoadCorridor(
+        in parent: SCNNode,
+        points: [(CGFloat, CGFloat, CGFloat)],
+        width: CGFloat
+    ) {
+        guard points.count >= 2 else { return }
+        let roadTex = TextureFactory.highwayAsphalt()
+        let curbMat = mat(NSColor(calibratedRed: 0.34, green: 0.36, blue: 0.39, alpha: 1), roughness: 0.85)
+        let junctionMat = mat(NSColor(calibratedRed: 0.17, green: 0.18, blue: 0.20, alpha: 1), roughness: 0.75)
+
+        for i in 0..<(points.count - 1) {
+            let a = points[i]
+            let b = points[i + 1]
+            let dx = b.0 - a.0
+            let dy = b.1 - a.1
+            let dz = b.2 - a.2
+            let horiz = hypot(dx, dz)
+            let len = sqrt(dx * dx + dy * dy + dz * dz)
+            guard len > 0.05 else { continue }
+
+            let topMat = mat(roadTex, roughness: 0.72, metalness: 0.04, wrap: true)
+            topMat.diffuse.contentsTransform = SCNMatrix4MakeScale(1, max(1.0, len / 1.8), 1)
+
+            let seg = SCNBox(width: width, height: 0.055, length: len, chamferRadius: 0.01)
+            seg.materials = [curbMat, curbMat, curbMat, curbMat, topMat, curbMat]
+            let node = SCNNode(geometry: seg)
+            node.position = SCNVector3((a.0 + b.0) * 0.5, (a.1 + b.1) * 0.5, (a.2 + b.2) * 0.5)
+            node.eulerAngles = SCNVector3(-atan2(dy, max(0.001, horiz)), atan2(dx, dz), 0)
+            parent.addChildNode(node)
+        }
+
+        // Smooth asphalt discs at junctions so bends have zero gaps
+        for pt in points {
+            let cap = SCNCylinder(radius: width * 0.52, height: 0.056)
+            cap.materials = [junctionMat]
+            let cn = SCNNode(geometry: cap)
+            cn.position = SCNVector3(pt.0, pt.1, pt.2)
+            parent.addChildNode(cn)
+        }
+    }
+
+    private static func addBridgeRoad(
+        in parent: SCNNode,
+        from a: (CGFloat, CGFloat, CGFloat),
+        to b: (CGFloat, CGFloat, CGFloat),
+        width: CGFloat
+    ) {
+        let midY = max(a.1, b.1) + 0.16
+        let mid = ((a.0 + b.0) * 0.5, midY, (a.2 + b.2) * 0.5)
+        addRoadCorridor(in: parent, points: [a, mid, b], width: width)
+
+        let pierMat = mat(NSColor(calibratedRed: 0.76, green: 0.79, blue: 0.82, alpha: 1), roughness: 0.55)
+        let cableMat = mat(hex("#f5c46e"), roughness: 0.25, metalness: 0.75, emission: hex("#c28a29"))
+        for t: CGFloat in [0.25, 0.5, 0.75] {
+            let px = a.0 + (b.0 - a.0) * t
+            let pz = a.2 + (b.2 - a.2) * t
+            let py = t < 0.5
+                ? a.1 + (midY - a.1) * (t * 2)
+                : midY + (b.1 - midY) * ((t - 0.5) * 2)
+            let pier = SCNCylinder(radius: 0.07, height: py + 0.25)
+            pier.materials = [pierMat]
+            let pn = SCNNode(geometry: pier)
+            pn.position = SCNVector3(px, (py - 0.25) * 0.5, pz)
+            parent.addChildNode(pn)
+
+            if abs(t - 0.5) < 0.05 {
+                let pylon = SCNCylinder(radius: 0.055, height: 0.95)
+                pylon.materials = [cableMat]
+                let pyn = SCNNode(geometry: pylon)
+                pyn.position = SCNVector3(px, py + 0.45, pz)
+                parent.addChildNode(pyn)
+            }
+        }
+    }
+
     // MARK: - Live Continental Multi-Modal Transit Corridors
     private static func buildTransitNetworks(in root: SCNNode) {
-        // 1. AVIATION (High-Altitude Flight Corridors across the Continent!)
+        // 1. AVIATION (Realistic Airliners with Swept Wings, Twin Engines & Climbing Flight Arcs)
         let air = SCNNode()
         air.name = "layer_\(TransitLayer.aviation.rawValue)"
-        addVehicleRoute(in: air, points: [(-22.2, 1.2, -58.4), (-14.5, 1.2, 1.7)], arc: 14.0, color: hex("#f5c46e"), vehicle: buildJet(), duration: 7.5)
-        addVehicleRoute(in: air, points: [(-22.2, 1.2, -58.4), (34.5, 1.5, -42.5)], arc: 9.0, color: hex("#f5c46e"), vehicle: buildJet(), duration: 6.0)
-        addVehicleRoute(in: air, points: [(-14.5, 1.2, 1.7), (19.9, 1.4, 35.1)], arc: 10.0, color: hex("#f5c46e"), vehicle: buildJet(), duration: 6.5)
-        addVehicleRoute(in: air, points: [(19.9, 1.4, 35.1), (31.1, 1.3, 56.4)], arc: 7.5, color: hex("#f5c46e"), vehicle: buildJet(), duration: 5.2)
-        addVehicleRoute(in: air, points: [(-22.2, 1.2, -58.4), (16.9, 1.2, -4.8)], arc: 13.5, color: hex("#f5c46e"), vehicle: buildJet(), duration: 7.8)
+        addFlightRoute(in: air, from: (-22.2, 0.85, -58.4), to: (-14.5, 0.85, 1.7), arc: 14.0, duration: 9.5)
+        addFlightRoute(in: air, from: (-22.2, 0.85, -58.4), to: (34.5, 1.25, -42.5), arc: 9.2, duration: 7.5)
+        addFlightRoute(in: air, from: (-14.5, 0.85, 1.7), to: (19.9, 1.15, 35.1), arc: 10.2, duration: 8.2)
+        addFlightRoute(in: air, from: (19.9, 1.15, 35.1), to: (31.1, 1.05, 56.4), arc: 7.2, duration: 6.4)
+        addFlightRoute(in: air, from: (-22.2, 0.85, -58.4), to: (16.9, 0.85, -4.8), arc: 13.5, duration: 9.8)
         root.addChildNode(air)
 
-        // 2. MARITIME (Caribbean & Atlantic Cruise Ships + River Palaces)
+        // 2. MARITIME (Realistic Multi-Deck Ocean Cruise Liners & River/Island Ferries)
         let sea = SCNNode()
         sea.name = "layer_\(TransitLayer.maritime.rawValue)"
-        addVehicleRoute(in: sea, points: [(-28.2, 0.2, -54.0), (-10.0, 0.2, -46.0), (8.6, 0.2, -33.0), (32.0, 0.2, -35.0)], arc: 0.05, color: hex("#88d49e"), vehicle: buildCruiseShip(), duration: 14.0)
-        addVehicleRoute(in: sea, points: [(19.0, 0.2, -7.0), (48.0, 0.2, -2.0), (58.0, 0.2, 16.0), (48.0, 0.2, 34.0), (34.0, 0.2, 57.5)], arc: 0.05, color: hex("#88d49e"), vehicle: buildCruiseShip(), duration: 18.0)
-        addVehicleRoute(in: sea, points: [(-14.5, 0.65, 1.7), (-2.0, 0.65, 0.8), (15.5, 0.65, -5.2)], arc: 0.04, color: hex("#35c9d6"), vehicle: buildWaterTaxi(), duration: 10.0)
+        addShipRoute(
+            in: sea,
+            points: [(-28.2, 0.05, -54.0), (-10.0, 0.05, -46.0), (8.6, 0.05, -33.0), (32.0, 0.05, -35.0)],
+            vehicle: buildCruiseShip(),
+            duration: 18.0
+        )
+        addShipRoute(
+            in: sea,
+            points: [(19.0, 0.05, -7.0), (48.0, 0.05, -2.0), (58.0, 0.05, 16.0), (48.0, 0.05, 34.0), (34.0, 0.05, 57.5)],
+            vehicle: buildCruiseShip(),
+            duration: 22.0
+        )
+        addShipRoute(
+            in: sea,
+            points: [(-14.5, 0.58, 1.7), (-5.0, 0.58, 1.2), (2.5, 0.58, 0.4), (9.5, 0.58, -3.5), (15.5, 0.58, -6.2)],
+            vehicle: buildRiverFerry(),
+            duration: 13.0
+        )
         root.addChildNode(sea)
 
-        // 3. RAIL, UNDERSEA MAGLEV & HYPERLOOP
+        // 3. RAILWAYS, SUBSEA MAGLEV TUNNEL & ARTICULATED MULTI-CAR TRAINS WITH TRACKS
         let rail = SCNNode()
         rail.name = "layer_\(TransitLayer.rail.rawValue)"
-        // Florida-Waikiki Subsea Maglev -> Island Spine (Miami -> Havana -> Nova Aurelia -> Morón -> Santiago)
-        addVehicleRoute(in: rail, points: [(-26.6, 0.5, -76.2), (-29.9, 0.3, -71.5), (-31.3, 0.7, -62.9), (-29.9, 0.8, -56.9), (-14.5, 0.8, -55.8), (5.3, 0.8, -41.4)], arc: 0.05, color: hex("#20a4c8"), vehicle: buildMaglev(color: hex("#20a4c8")), duration: 9.0)
-        // Nova Aurelia Public Hyperloop (Sky City <-> Mega Pyramid <-> Airport)
-        addVehicleRoute(in: rail, points: [(-29.9, 0.95, -56.9), (-26.8, 0.95, -60.0), (-22.2, 0.95, -58.4)], arc: 0.08, color: hex("#f5c46e"), vehicle: buildMaglev(color: hex("#f5c46e")), duration: 3.2)
-        // Brazilia High-Speed Maglev Spine (Brasília -> São Paulo -> Rio -> Esmeralda -> Andes)
-        addVehicleRoute(in: rail, points: [(19.9, 0.9, 35.1), (18.6, 0.9, 56.9), (31.1, 0.9, 56.4)], arc: 0.08, color: hex("#20a4c8"), vehicle: buildMaglev(color: hex("#20a4c8")), duration: 7.5)
-        addVehicleRoute(in: rail, points: [(18.6, 0.9, 56.9), (4.7, 0.9, 62.9), (8.5, 0.9, 75.5)], arc: 0.08, color: hex("#6ba4d9"), vehicle: buildMaglev(color: hex("#6ba4d9")), duration: 6.5)
+
+        // Florida-Waikiki Subsea Maglev Tunnel (Miami -> Florida Straits -> Havana)
+        let subseaPoints: [(CGFloat, CGFloat, CGFloat)] = [
+            (-26.6, 0.47, -76.2),
+            (-29.2, 0.22, -70.5),
+            (-31.3, 0.62, -62.9)
+        ]
+        addSubseaTunnel(in: rail, points: subseaPoints)
+
+        // Cuba / Waikiki Island Maglev Track Spine (Miami -> Havana -> Nova Aurelia -> El Nicho -> Santiago)
+        let cubaRailPoints: [(CGFloat, CGFloat, CGFloat)] = [
+            (-26.6, 0.47, -76.2),
+            (-29.2, 0.22, -70.5),
+            (-31.3, 0.62, -62.9),
+            (-29.9, 0.62, -56.9),
+            (-14.5, 0.62, -55.8),
+            (5.3, 0.62, -41.4)
+        ]
+        addRailTrackCorridor(in: rail, points: Array(cubaRailPoints.dropFirst(2)), isMaglev: true, width: 0.34)
+        animateVehicleAlongPath(
+            in: rail,
+            points: cubaRailPoints,
+            yOffset: 0.10,
+            vehicle: buildHighSpeedTrain(accent: hex("#20a4c8"), cars: 3),
+            duration: 12.0,
+            roundTrip: true
+        )
+
+        // Nova Aurelia Airport Express Rail (Sky City <-> Mega Pyramid <-> Airport)
+        let airportRail: [(CGFloat, CGFloat, CGFloat)] = [
+            (-29.9, 0.64, -56.9),
+            (-26.8, 0.64, -60.0),
+            (-22.2, 0.64, -58.4)
+        ]
+        addRailTrackCorridor(in: rail, points: airportRail, isMaglev: true, width: 0.30)
+        animateVehicleAlongPath(
+            in: rail,
+            points: airportRail,
+            yOffset: 0.10,
+            vehicle: buildHighSpeedTrain(accent: hex("#f5c46e"), cars: 2),
+            duration: 4.5,
+            roundTrip: true
+        )
+
+        // Brazilia High-Speed Rail Spine (Brasília <-> São Paulo <-> Rio de Janeiro)
+        let brazilRail: [(CGFloat, CGFloat, CGFloat)] = [
+            (19.9, 0.82, 35.1),
+            (19.0, 0.80, 46.5),
+            (18.6, 0.80, 56.9),
+            (31.1, 0.74, 56.4)
+        ]
+        addRailTrackCorridor(in: rail, points: brazilRail, isMaglev: false, width: 0.36)
+        animateVehicleAlongPath(
+            in: rail,
+            points: brazilRail,
+            yOffset: 0.10,
+            vehicle: buildHighSpeedTrain(accent: hex("#20a4c8"), cars: 3),
+            duration: 10.5,
+            roundTrip: true
+        )
+
+        // Southern Alpine Railway (São Paulo <-> Rio Esmeralda <-> Andes Val d'Aurelia)
+        let alpineRail: [(CGFloat, CGFloat, CGFloat)] = [
+            (18.6, 0.80, 56.9),
+            (4.7, 0.78, 62.9),
+            (8.5, 0.74, 75.5)
+        ]
+        addRailTrackCorridor(in: rail, points: alpineRail, isMaglev: false, width: 0.34)
+        animateVehicleAlongPath(
+            in: rail,
+            points: alpineRail,
+            yOffset: 0.10,
+            vehicle: buildHighSpeedTrain(accent: hex("#6ba4d9"), cars: 3),
+            duration: 9.2,
+            roundTrip: true
+        )
+
         root.addChildNode(rail)
 
-        // 4. WITHIN-CITY METRO, SUBSEA LAGOON RAIL & ISLAND CABLE CARS
+        // 4. ROAD VEHICLES & CITY TRAFFIC (Cars & Coaches driving on realistic roads!)
         let city = SCNNode()
         city.name = "layer_\(TransitLayer.urban.rawValue)"
-        addVehicleRoute(in: city, points: [(-35.8, 0.78, -60.8), (-33.6, 0.78, -62.9), (-31.1, 0.78, -62.4), (-29.9, 0.78, -56.9), (-32.6, 0.35, -52.4), (-25.8, 0.35, -51.8)], arc: 0.05, color: hex("#b8d7f2"), vehicle: buildWaterTaxi(), duration: 6.8)
+
+        // Nova Aurelia & Western Cuba Highway Traffic
+        let cubaWestRoad: [(CGFloat, CGFloat, CGFloat)] = [
+            (-46.0, 0.62, -59.9),
+            (-35.8, 0.62, -60.8),
+            (-33.6, 0.62, -62.9),
+            (-31.1, 0.62, -62.4),
+            (-26.8, 0.62, -60.0),
+            (-22.2, 0.62, -58.4)
+        ]
+        animateVehicleAlongPath(in: city, points: cubaWestRoad, yOffset: 0.06, laneOffset: 0.09, vehicle: buildCoachBus(color: hex("#20a4c8")), duration: 11.0, roundTrip: true)
+        animateVehicleAlongPath(in: city, points: cubaWestRoad.reversed(), yOffset: 0.05, laneOffset: 0.09, vehicle: buildCar(color: hex("#e63946")), duration: 9.5, roundTrip: true)
+
+        // Nova Aurelia Waterfront & Palm Island Bridge Traffic
+        let metroLoop: [(CGFloat, CGFloat, CGFloat)] = [
+            (-32.6, 0.27, -52.4),
+            (-32.4, 0.78, -55.0),
+            (-32.2, 0.62, -57.6),
+            (-29.9, 0.62, -56.9),
+            (-28.2, 0.62, -56.1),
+            (-27.0, 0.78, -53.95),
+            (-25.8, 0.27, -51.8)
+        ]
+        animateVehicleAlongPath(in: city, points: metroLoop, yOffset: 0.05, laneOffset: 0.07, vehicle: buildCar(color: hex("#f5c46e")), duration: 7.5, roundTrip: true)
+        animateVehicleAlongPath(in: city, points: metroLoop.reversed(), yOffset: 0.06, laneOffset: 0.07, vehicle: buildCoachBus(color: NSColor.white), duration: 8.8, roundTrip: true)
+
+        // Central & Eastern Cuba Expressway
+        let cubaEastRoad: [(CGFloat, CGFloat, CGFloat)] = [
+            (-22.2, 0.62, -58.4),
+            (-14.5, 0.62, -55.8),
+            (-0.9, 0.62, -51.0),
+            (5.3, 0.62, -41.4)
+        ]
+        animateVehicleAlongPath(in: city, points: cubaEastRoad, yOffset: 0.05, laneOffset: 0.09, vehicle: buildCar(color: NSColor(calibratedRed: 0.88, green: 0.92, blue: 0.96, alpha: 1)), duration: 13.0, roundTrip: true)
+
+        // Brazilia Expressway Traffic (Brasília <-> São Paulo <-> Rio)
+        let brazilExpressway: [(CGFloat, CGFloat, CGFloat)] = [
+            (19.9, 0.82, 35.1),
+            (19.2, 0.81, 46.0),
+            (18.6, 0.80, 56.9),
+            (24.8, 0.77, 56.7),
+            (31.1, 0.74, 56.4)
+        ]
+        animateVehicleAlongPath(in: city, points: brazilExpressway, yOffset: 0.06, laneOffset: 0.10, vehicle: buildCoachBus(color: hex("#f5c46e")), duration: 14.0, roundTrip: true)
+        animateVehicleAlongPath(in: city, points: brazilExpressway.reversed(), yOffset: 0.05, laneOffset: 0.10, vehicle: buildCar(color: hex("#20a4c8")), duration: 11.5, roundTrip: true)
+
+        // Amazonia Trans-Continental Highway Traffic (Manaus <-> Pantanal <-> Brasília)
+        let amazonHighway: [(CGFloat, CGFloat, CGFloat)] = [
+            (-14.5, 0.61, 1.7),
+            (-11.0, 0.63, 17.5),
+            (-4.2, 0.71, 34.5),
+            (8.0, 0.76, 35.0),
+            (19.9, 0.82, 35.1)
+        ]
+        animateVehicleAlongPath(in: city, points: amazonHighway, yOffset: 0.06, laneOffset: 0.10, vehicle: buildCoachBus(color: hex("#88d49e")), duration: 19.0, roundTrip: true)
+
+        // Atlantic Coastal Highway Traffic (Belém <-> Lençóis <-> Chapada <-> Rio)
+        let coastHighway: [(CGFloat, CGFloat, CGFloat)] = [
+            (16.9, 0.61, -4.8),
+            (28.5, 0.59, -1.5),
+            (35.0, 0.67, 14.0),
+            (37.5, 0.78, 29.5),
+            (35.0, 0.75, 43.0),
+            (31.1, 0.74, 56.4)
+        ]
+        animateVehicleAlongPath(in: city, points: coastHighway, yOffset: 0.05, laneOffset: 0.10, vehicle: buildCar(color: hex("#f5c46e")), duration: 21.0, roundTrip: true)
+
         root.addChildNode(city)
     }
 
-    private static func addVehicleRoute(
+    // MARK: - Railway Tracks & Subsea Tunnel Builders
+    private static func addRailTrackCorridor(
         in parent: SCNNode,
         points: [(CGFloat, CGFloat, CGFloat)],
+        isMaglev: Bool,
+        width: CGFloat
+    ) {
+        guard points.count >= 2 else { return }
+        let trackTex = isMaglev ? TextureFactory.maglevGuideway() : TextureFactory.railTrackBed()
+        let sideMat = mat(
+            isMaglev ? NSColor(calibratedRed: 0.56, green: 0.62, blue: 0.68, alpha: 1) : NSColor(calibratedRed: 0.30, green: 0.28, blue: 0.26, alpha: 1),
+            roughness: 0.75
+        )
+        let steelMat = mat(NSColor(calibratedRed: 0.84, green: 0.89, blue: 0.94, alpha: 1), roughness: 0.20, metalness: 0.88)
+
+        for i in 0..<(points.count - 1) {
+            let a = points[i]
+            let b = points[i + 1]
+            let dx = b.0 - a.0
+            let dy = b.1 - a.1
+            let dz = b.2 - a.2
+            let horiz = hypot(dx, dz)
+            let len = sqrt(dx * dx + dy * dy + dz * dz)
+            guard len > 0.05 else { continue }
+
+            let topMat = mat(trackTex, roughness: 0.58, metalness: 0.22, wrap: true)
+            topMat.diffuse.contentsTransform = SCNMatrix4MakeScale(1, max(1.0, len / 1.15), 1)
+
+            let bedNode = SCNNode()
+            bedNode.position = SCNVector3((a.0 + b.0) * 0.5, (a.1 + b.1) * 0.5, (a.2 + b.2) * 0.5)
+            bedNode.eulerAngles = SCNVector3(-atan2(dy, max(0.001, horiz)), atan2(dx, dz), 0)
+
+            let bed = SCNBox(width: width, height: 0.075, length: len, chamferRadius: 0.01)
+            bed.materials = [sideMat, sideMat, sideMat, sideMat, topMat, sideMat]
+            bedNode.addChildNode(SCNNode(geometry: bed))
+
+            // Raised twin gleaming steel rails on top of the sleepers/guideway
+            for rx: CGFloat in [-width * 0.22, width * 0.22] {
+                let railBar = SCNBox(width: 0.028, height: 0.032, length: len, chamferRadius: 0.004)
+                railBar.materials = [steelMat]
+                let rn = SCNNode(geometry: railBar)
+                rn.position = SCNVector3(rx, 0.05, 0)
+                bedNode.addChildNode(rn)
+            }
+            parent.addChildNode(bedNode)
+        }
+    }
+
+    private static func addSubseaTunnel(in parent: SCNNode, points: [(CGFloat, CGFloat, CGFloat)]) {
+        guard points.count >= 2 else { return }
+        let glassTubeMat = mat(hex("#72d4ec"), roughness: 0.14, metalness: 0.35, emission: hex("#104f63"), transparency: 0.42)
+        let ribMat = mat(hex("#20a4c8"), roughness: 0.25, metalness: 0.72, emission: hex("#1a7d99"))
+
+        // Inner maglev track inside the transparent tube
+        addRailTrackCorridor(in: parent, points: points, isMaglev: true, width: 0.30)
+
+        for i in 0..<(points.count - 1) {
+            let a = points[i]
+            let b = points[i + 1]
+            let dx = b.0 - a.0
+            let dy = b.1 - a.1
+            let dz = b.2 - a.2
+            let horiz = hypot(dx, dz)
+            let len = sqrt(dx * dx + dy * dy + dz * dz)
+            guard len > 0.1 else { continue }
+
+            let segNode = SCNNode()
+            segNode.position = SCNVector3((a.0 + b.0) * 0.5, (a.1 + b.1) * 0.5 + 0.14, (a.2 + b.2) * 0.5)
+            segNode.eulerAngles = SCNVector3(-atan2(dy, max(0.001, horiz)), atan2(dx, dz), 0)
+
+            let tube = SCNCylinder(radius: 0.28, height: len)
+            tube.materials = [glassTubeMat]
+            let tn = SCNNode(geometry: tube)
+            tn.eulerAngles.x = .pi / 2
+            segNode.addChildNode(tn)
+
+            // Structural illuminated tunnel rings
+            let ringCount = max(2, Int(len / 2.2))
+            for r in 0...ringCount {
+                let z = -len * 0.5 + (CGFloat(r) / CGFloat(ringCount)) * len
+                let ring = SCNTorus(ringRadius: 0.29, pipeRadius: 0.025)
+                ring.materials = [ribMat]
+                let rn = SCNNode(geometry: ring)
+                rn.eulerAngles.x = .pi / 2
+                rn.position = SCNVector3(0, 0, z)
+                segNode.addChildNode(rn)
+            }
+            parent.addChildNode(segNode)
+        }
+    }
+
+    // MARK: - Realistic Flight, Maritime & Ground Motion Paths
+    private static func addFlightRoute(
+        in parent: SCNNode,
+        from a: (CGFloat, CGFloat, CGFloat),
+        to b: (CGFloat, CGFloat, CGFloat),
         arc: CGFloat,
-        color: NSColor,
+        duration: TimeInterval
+    ) {
+        let steps = 28
+        var pts: [SCNVector3] = []
+        for s in 0...steps {
+            let t = CGFloat(s) / CGFloat(steps)
+            let x = a.0 + (b.0 - a.0) * t
+            let z = a.2 + (b.2 - a.2) * t
+            let y = a.1 + (b.1 - a.1) * t + sin(t * .pi) * arc
+            pts.append(SCNVector3(x, y, z))
+        }
+
+        // Subtle airy flight-path dashes (no bulky spheres)
+        let dashMat = mat(hex("#f5c46e"), roughness: 0.2, emission: hex("#f5c46e"), transparency: 0.32)
+        for i in stride(from: 1, to: pts.count - 1, by: 2) {
+            let p0 = pts[i]
+            let p1 = pts[i + 1]
+            let dx = p1.x - p0.x
+            let dy = p1.y - p0.y
+            let dz = p1.z - p0.z
+            let len = sqrt(dx * dx + dy * dy + dz * dz)
+            let dash = SCNBox(width: 0.06, height: 0.04, length: len * 0.55, chamferRadius: 0.015)
+            dash.materials = [dashMat]
+            let dn = SCNNode(geometry: dash)
+            dn.position = SCNVector3((p0.x + p1.x) * 0.5, (p0.y + p1.y) * 0.5, (p0.z + p1.z) * 0.5)
+            dn.eulerAngles = SCNVector3(-atan2(dy, max(0.001, hypot(dx, dz))), atan2(dx, dz), 0)
+            parent.addChildNode(dn)
+        }
+
+        let plane = buildAirliner()
+        plane.position = pts[0]
+        var acts: [SCNAction] = []
+        let dt = duration / Double(steps)
+        for i in 1..<pts.count {
+            let p0 = pts[i - 1]
+            let p1 = pts[i]
+            let dx = p1.x - p0.x
+            let dy = p1.y - p0.y
+            let dz = p1.z - p0.z
+            let yaw = atan2(dx, dz)
+            let pitch = -atan2(dy, max(0.001, hypot(dx, dz)))
+            acts.append(SCNAction.group([
+                SCNAction.move(to: p1, duration: dt),
+                SCNAction.rotateTo(x: pitch, y: yaw, z: 0, duration: dt, usesShortestUnitArc: true)
+            ]))
+        }
+        acts.append(SCNAction.move(to: pts[0], duration: 0))
+        plane.runAction(SCNAction.repeatForever(SCNAction.sequence(acts)))
+        parent.addChildNode(plane)
+    }
+
+    private static func addShipRoute(
+        in parent: SCNNode,
+        points: [(CGFloat, CGFloat, CGFloat)],
         vehicle: SCNNode,
         duration: TimeInterval
     ) {
         guard points.count >= 2 else { return }
-        var sampled: [SCNVector3] = []
-        let subSteps = max(10, 26 / (points.count - 1))
-
-        for seg in 0..<(points.count - 1) {
-            let a = points[seg]
-            let b = points[seg + 1]
-            for s in 0...subSteps {
-                if seg > 0 && s == 0 { continue }
-                let t = CGFloat(s) / CGFloat(subSteps)
-                let x = a.0 + (b.0 - a.0) * t
-                let z = a.2 + (b.2 - a.2) * t
-                let y = a.1 + (b.1 - a.1) * t + sin(t * .pi) * arc
-                sampled.append(SCNVector3(x, y, z))
+        // Faint maritime shipping-lane dashes on the water surface
+        let laneMat = mat(hex("#88d49e"), roughness: 0.2, emission: hex("#88d49e"), transparency: 0.24)
+        for i in 0..<(points.count - 1) {
+            let a = points[i]
+            let b = points[i + 1]
+            let dx = b.0 - a.0
+            let dz = b.2 - a.2
+            let len = hypot(dx, dz)
+            let count = max(3, Int(len / 3.2))
+            let yaw = atan2(dx, dz)
+            for s in 0..<count {
+                let t = (CGFloat(s) + 0.5) / CGFloat(count)
+                let dash = SCNBox(width: 0.08, height: 0.02, length: 0.85, chamferRadius: 0.01)
+                dash.materials = [laneMat]
+                let dn = SCNNode(geometry: dash)
+                dn.position = SCNVector3(a.0 + dx * t, a.1 + 0.02, a.2 + dz * t)
+                dn.eulerAngles.y = yaw
+                parent.addChildNode(dn)
             }
         }
+        animateVehicleAlongPath(in: parent, points: points, yOffset: 0.0, vehicle: vehicle, duration: duration, roundTrip: true)
+    }
 
-        let beadMat = mat(color, roughness: 0.2, emission: color, transparency: 0.65)
-        for (idx, pt) in sampled.enumerated() where idx % 2 == 0 {
-            let dot = SCNSphere(radius: arc > 1.0 ? 0.14 : 0.11)
-            dot.materials = [beadMat]
-            let dn = SCNNode(geometry: dot)
-            dn.position = pt
-            parent.addChildNode(dn)
+    private static func animateVehicleAlongPath(
+        in parent: SCNNode,
+        points: [(CGFloat, CGFloat, CGFloat)],
+        yOffset: CGFloat,
+        laneOffset: CGFloat = 0.0,
+        vehicle: SCNNode,
+        duration: TimeInterval,
+        roundTrip: Bool
+    ) {
+        guard points.count >= 2 else { return }
+
+        func buildVectors(for pts: [(CGFloat, CGFloat, CGFloat)]) -> [SCNVector3] {
+            var out: [SCNVector3] = []
+            for i in 0..<pts.count {
+                let cur = pts[i]
+                var ox: CGFloat = 0
+                var oz: CGFloat = 0
+                if laneOffset != 0 {
+                    let prev = i > 0 ? pts[i - 1] : pts[i]
+                    let next = i + 1 < pts.count ? pts[i + 1] : pts[i]
+                    let dx = next.0 - prev.0
+                    let dz = next.2 - prev.2
+                    let l = max(0.001, hypot(dx, dz))
+                    // Right-hand side perpendicular vector when facing (dx, dz) in Y-up right-handed coords
+                    ox = (-dz / l) * laneOffset
+                    oz = (dx / l) * laneOffset
+                }
+                out.append(SCNVector3(cur.0 + ox, cur.1 + yOffset, cur.2 + oz))
+            }
+            return out
         }
 
-        guard let first = sampled.first else { return }
-        vehicle.position = first
+        let forward = buildVectors(for: points)
+        let fullPath: [SCNVector3] = roundTrip ? forward + buildVectors(for: points.reversed()).dropFirst() : forward
+
+        var totalDist: CGFloat = 0
+        for i in 1..<fullPath.count {
+            let p0 = fullPath[i - 1]
+            let p1 = fullPath[i]
+            totalDist += sqrt(pow(p1.x - p0.x, 2) + pow(p1.y - p0.y, 2) + pow(p1.z - p0.z, 2))
+        }
+        guard totalDist > 0.01 else { return }
+
+        vehicle.position = fullPath[0]
+        if fullPath.count >= 2 {
+            let dx = fullPath[1].x - fullPath[0].x
+            let dy = fullPath[1].y - fullPath[0].y
+            let dz = fullPath[1].z - fullPath[0].z
+            vehicle.eulerAngles = SCNVector3(-atan2(dy, max(0.001, hypot(dx, dz))), atan2(dx, dz), 0)
+        }
+
+        let totalDur = roundTrip ? duration * 2.0 : duration
         var acts: [SCNAction] = []
-        let dt = duration / Double(max(1, sampled.count - 1))
-        for i in 1..<sampled.count {
-            let p0 = sampled[i - 1]
-            let p1 = sampled[i]
-            let yaw = atan2(p1.x - p0.x, p1.z - p0.z)
+        for i in 1..<fullPath.count {
+            let p0 = fullPath[i - 1]
+            let p1 = fullPath[i]
+            let dx = p1.x - p0.x
+            let dy = p1.y - p0.y
+            let dz = p1.z - p0.z
+            let segLen = sqrt(dx * dx + dy * dy + dz * dz)
+            guard segLen > 0.001 else { continue }
+            let segDt = totalDur * Double(segLen / totalDist)
+            let yaw = atan2(dx, dz)
+            let pitch = -atan2(dy, max(0.001, hypot(dx, dz)))
             acts.append(SCNAction.group([
-                SCNAction.move(to: p1, duration: dt),
-                SCNAction.rotateTo(x: 0, y: yaw, z: 0, duration: dt, usesShortestUnitArc: true)
+                SCNAction.move(to: p1, duration: segDt),
+                SCNAction.rotateTo(x: pitch, y: yaw, z: 0, duration: min(0.28, segDt * 0.45), usesShortestUnitArc: true)
             ]))
         }
-        acts.append(SCNAction.move(to: first, duration: 0))
+        if !roundTrip {
+            acts.append(SCNAction.move(to: fullPath[0], duration: 0))
+        }
         vehicle.runAction(SCNAction.repeatForever(SCNAction.sequence(acts)))
         parent.addChildNode(vehicle)
     }
 
-    // MARK: - Vehicles & Particles
-    private static func buildJet() -> SCNNode {
-        let jet = SCNNode()
-        let body = SCNCapsule(capRadius: 0.16, height: 1.35)
-        body.materials = [mat(NSColor.white, roughness: 0.2, metalness: 0.4, emission: hex("#f5c46e"))]
+    // MARK: - Realistic 3D Vehicles (Airliners, Multi-Car Trains, Cruise Ships, Ferries, Cars & Coaches)
+    private static func buildAirliner() -> SCNNode {
+        let plane = SCNNode()
+        let whiteMat = mat(NSColor.white, roughness: 0.18, metalness: 0.35)
+        let wingMat = mat(NSColor(calibratedRed: 0.86, green: 0.90, blue: 0.94, alpha: 1), roughness: 0.22, metalness: 0.55)
+        let liveryTeal = mat(hex("#20a4c8"), roughness: 0.22, metalness: 0.45, emission: hex("#0e5a70"))
+        let engineMat = mat(NSColor(calibratedRed: 0.32, green: 0.36, blue: 0.42, alpha: 1), roughness: 0.28, metalness: 0.82)
+        let cockpitMat = mat(hex("#102236"), roughness: 0.08, metalness: 0.88)
+
+        // Fuselage along +Z
+        let body = SCNCapsule(capRadius: 0.13, height: 1.55)
+        body.materials = [whiteMat]
         let bN = SCNNode(geometry: body)
         bN.eulerAngles.x = .pi / 2
-        jet.addChildNode(bN)
-        let wing = SCNBox(width: 1.45, height: 0.05, length: 0.34, chamferRadius: 0.02)
-        wing.materials = [mat(hex("#d8ecff"), roughness: 0.2, metalness: 0.6)]
-        jet.addChildNode(SCNNode(geometry: wing))
-        let tail = SCNBox(width: 0.06, height: 0.38, length: 0.28, chamferRadius: 0.01)
-        tail.materials = [mat(hex("#20a4c8"), emission: hex("#20a4c8"))]
-        let tN = SCNNode(geometry: tail)
-        tN.position = SCNVector3(0, 0.20, -0.50)
-        jet.addChildNode(tN)
-        return jet
+        plane.addChildNode(bN)
+
+        // Tapered nose cone (+Z)
+        let nose = SCNCone(topRadius: 0.015, bottomRadius: 0.125, height: 0.30)
+        nose.materials = [whiteMat]
+        let nN = SCNNode(geometry: nose)
+        nN.eulerAngles.x = .pi / 2
+        nN.position = SCNVector3(0, -0.01, 0.84)
+        plane.addChildNode(nN)
+
+        // Cockpit windshield band
+        let cockpit = SCNBox(width: 0.17, height: 0.06, length: 0.14, chamferRadius: 0.025)
+        cockpit.materials = [cockpitMat]
+        let cpN = SCNNode(geometry: cockpit)
+        cpN.position = SCNVector3(0, 0.05, 0.62)
+        plane.addChildNode(cpN)
+
+        // Lit cabin window strip
+        let cabin = SCNBox(width: 0.27, height: 0.04, length: 0.95, chamferRadius: 0.01)
+        cabin.materials = [mat(hex("#fff3d6"), roughness: 0.15, emission: hex("#ffd98a"))]
+        let cabN = SCNNode(geometry: cabin)
+        cabN.name = "nightLit"
+        cabN.position = SCNVector3(0, 0.025, 0.02)
+        plane.addChildNode(cabN)
+
+        // Swept left & right main wings with winglets & under-wing turbofan engines
+        for side: CGFloat in [-1, 1] {
+            let wing = SCNBox(width: 0.92, height: 0.032, length: 0.28, chamferRadius: 0.012)
+            wing.materials = [wingMat]
+            let wn = SCNNode(geometry: wing)
+            wn.position = SCNVector3(side * 0.44, -0.02, -0.02)
+            wn.eulerAngles.y = side * 0.34
+            plane.addChildNode(wn)
+
+            // Upturned winglet
+            let wlet = SCNBox(width: 0.025, height: 0.13, length: 0.14, chamferRadius: 0.008)
+            wlet.materials = [liveryTeal]
+            let wlN = SCNNode(geometry: wlet)
+            wlN.position = SCNVector3(side * 0.88, 0.045, -0.18)
+            wlN.eulerAngles.z = -side * 0.28
+            plane.addChildNode(wlN)
+
+            // Under-wing jet engine nacelle
+            let eng = SCNCylinder(radius: 0.062, height: 0.32)
+            eng.materials = [engineMat]
+            let en = SCNNode(geometry: eng)
+            en.eulerAngles.x = .pi / 2
+            en.position = SCNVector3(side * 0.36, -0.085, 0.06)
+            plane.addChildNode(en)
+
+            // Port (left, +X) = Red nav light; Starboard (right, -X) = Green nav light
+            let navCol = side > 0 ? hex("#ff3b30") : hex("#34c759")
+            let nav = SCNSphere(radius: 0.028)
+            nav.materials = [mat(navCol, emission: navCol)]
+            let navN = SCNNode(geometry: nav)
+            navN.position = SCNVector3(side * 0.90, 0.02, -0.18)
+            plane.addChildNode(navN)
+        }
+
+        // Horizontal tail stabilizers (-Z)
+        let hTail = SCNBox(width: 0.62, height: 0.025, length: 0.17, chamferRadius: 0.01)
+        hTail.materials = [wingMat]
+        let htN = SCNNode(geometry: hTail)
+        htN.position = SCNVector3(0, 0.02, -0.66)
+        plane.addChildNode(htN)
+
+        // Swept vertical tail fin with Waikiki teal livery
+        let vTail = SCNBox(width: 0.036, height: 0.38, length: 0.26, chamferRadius: 0.01)
+        vTail.materials = [liveryTeal]
+        let vtN = SCNNode(geometry: vTail)
+        vtN.position = SCNVector3(0, 0.20, -0.64)
+        vtN.eulerAngles.x = -0.26
+        plane.addChildNode(vtN)
+
+        return plane
+    }
+
+    private static func buildHighSpeedTrain(accent: NSColor, cars: Int = 3) -> SCNNode {
+        let train = SCNNode()
+        let bodyMat = mat(NSColor(calibratedRed: 0.95, green: 0.97, blue: 0.99, alpha: 1), roughness: 0.18, metalness: 0.42)
+        let accentMat = mat(accent, roughness: 0.22, metalness: 0.45, emission: accent)
+        let windowMat = mat(hex("#ffd98a"), roughness: 0.12, metalness: 0.5, emission: hex("#ffd98a"))
+        let bogieMat = mat(NSColor(calibratedRed: 0.14, green: 0.16, blue: 0.20, alpha: 1), roughness: 0.65, metalness: 0.5)
+        let headlightMat = mat(NSColor.white, emission: hex("#fff7d6"))
+        let taillightMat = mat(hex("#ff3b30"), emission: hex("#ff3b30"))
+
+        let carLen: CGFloat = 0.68
+        let gap: CGFloat = 0.06
+        let step = carLen + gap
+        let startZ = CGFloat(cars - 1) * step * 0.5
+
+        for idx in 0..<cars {
+            let zPos = startZ - CGFloat(idx) * step
+            let car = SCNNode()
+            car.position = SCNVector3(0, 0.08, zPos)
+
+            // Main passenger coach shell
+            let shell = SCNBox(width: 0.24, height: 0.20, length: carLen, chamferRadius: 0.045)
+            shell.materials = [bodyMat]
+            car.addChildNode(SCNNode(geometry: shell))
+
+            // Side livery stripe
+            let stripe = SCNBox(width: 0.25, height: 0.036, length: carLen * 0.96, chamferRadius: 0.008)
+            stripe.materials = [accentMat]
+            let stN = SCNNode(geometry: stripe)
+            stN.position = SCNVector3(0, -0.025, 0)
+            car.addChildNode(stN)
+
+            // Lit passenger window band
+            let win = SCNBox(width: 0.248, height: 0.055, length: carLen * 0.84, chamferRadius: 0.01)
+            win.materials = [windowMat]
+            let wn = SCNNode(geometry: win)
+            wn.name = "nightLit"
+            wn.position = SCNVector3(0, 0.03, 0)
+            car.addChildNode(wn)
+
+            // Undercarriage bogie & wheels
+            let bogie = SCNBox(width: 0.18, height: 0.055, length: carLen * 0.78, chamferRadius: 0.015)
+            bogie.materials = [bogieMat]
+            let bgN = SCNNode(geometry: bogie)
+            bgN.position = SCNVector3(0, -0.10, 0)
+            car.addChildNode(bgN)
+
+            // Aerodynamic nose cone on lead car (+Z)
+            if idx == 0 {
+                let nose = SCNCone(topRadius: 0.02, bottomRadius: 0.125, height: 0.28)
+                nose.materials = [bodyMat]
+                let nN = SCNNode(geometry: nose)
+                nN.eulerAngles.x = .pi / 2
+                nN.position = SCNVector3(0, -0.015, carLen * 0.5 + 0.12)
+                car.addChildNode(nN)
+
+                let cabGlass = SCNBox(width: 0.18, height: 0.065, length: 0.12, chamferRadius: 0.02)
+                cabGlass.materials = [mat(hex("#0d1f33"), roughness: 0.08, metalness: 0.85)]
+                let cgN = SCNNode(geometry: cabGlass)
+                cgN.position = SCNVector3(0, 0.035, carLen * 0.5 + 0.02)
+                car.addChildNode(cgN)
+
+                for hx: CGFloat in [-0.065, 0.065] {
+                    let hl = SCNSphere(radius: 0.022)
+                    hl.materials = [headlightMat]
+                    let hN = SCNNode(geometry: hl)
+                    hN.position = SCNVector3(hx, -0.03, carLen * 0.5 + 0.16)
+                    car.addChildNode(hN)
+                }
+            }
+
+            // Rear aerodynamic tail + red taillights on last car (-Z)
+            if idx == cars - 1 {
+                let tail = SCNCone(topRadius: 0.02, bottomRadius: 0.12, height: 0.22)
+                tail.materials = [bodyMat]
+                let tN = SCNNode(geometry: tail)
+                tN.eulerAngles.x = -.pi / 2
+                tN.position = SCNVector3(0, -0.015, -(carLen * 0.5 + 0.09))
+                car.addChildNode(tN)
+
+                for hx: CGFloat in [-0.065, 0.065] {
+                    let tl = SCNSphere(radius: 0.02)
+                    tl.materials = [taillightMat]
+                    let tlN = SCNNode(geometry: tl)
+                    tlN.position = SCNVector3(hx, -0.02, -(carLen * 0.5 + 0.11))
+                    car.addChildNode(tlN)
+                }
+            }
+
+            // Articulated gangway connector between cars
+            if idx < cars - 1 {
+                let gangway = SCNBox(width: 0.19, height: 0.16, length: gap + 0.04, chamferRadius: 0.01)
+                gangway.materials = [bogieMat]
+                let gwN = SCNNode(geometry: gangway)
+                gwN.position = SCNVector3(0, 0, -(carLen * 0.5 + gap * 0.5))
+                car.addChildNode(gwN)
+            }
+
+            train.addChildNode(car)
+        }
+
+        return train
     }
 
     private static func buildCruiseShip() -> SCNNode {
         let ship = SCNNode()
-        let hull = SCNBox(width: 0.55, height: 0.24, length: 1.95, chamferRadius: 0.10)
-        hull.materials = [mat(hex("#0c294a"), roughness: 0.35)]
-        ship.addChildNode(SCNNode(geometry: hull))
-        let deck = SCNBox(width: 0.46, height: 0.28, length: 1.55, chamferRadius: 0.08)
-        deck.materials = [mat(NSColor.white, roughness: 0.22, emission: hex("#705c3c"))]
-        let dN = SCNNode(geometry: deck)
-        dN.name = "nightLit"
-        dN.position = SCNVector3(0, 0.22, -0.05)
-        ship.addChildNode(dN)
-        let funnel = SCNCylinder(radius: 0.11, height: 0.28)
-        funnel.materials = [mat(hex("#c28a29"), emission: hex("#c28a29"))]
-        let fN = SCNNode(geometry: funnel)
-        fN.position = SCNVector3(0, 0.44, -0.3)
-        ship.addChildNode(fN)
+        let navyHull = mat(hex("#0c294a"), roughness: 0.30, metalness: 0.25)
+        let redBoot = mat(hex("#a8242c"), roughness: 0.40)
+        let whiteDeck = mat(NSColor.white, roughness: 0.22)
+        let cabinGlow = mat(hex("#ffe3a8"), roughness: 0.18, emission: hex("#d9a959"))
+        let bridgeGlass = mat(hex("#0e2438"), roughness: 0.08, metalness: 0.85)
+        let goldFunnel = mat(hex("#d49b38"), roughness: 0.22, metalness: 0.65, emission: hex("#8a5f14"))
+        let wakeMat = mat(NSColor.white, roughness: 0.2, emission: hex("#8ce8ff"), transparency: 0.38)
+
+        // Red waterline boot-top
+        let keel = SCNBox(width: 0.56, height: 0.09, length: 2.05, chamferRadius: 0.04)
+        keel.materials = [redBoot]
+        let kN = SCNNode(geometry: keel)
+        kN.position = SCNVector3(0, 0.03, 0)
+        ship.addChildNode(kN)
+
+        // Main navy hull
+        let hull = SCNBox(width: 0.58, height: 0.22, length: 2.05, chamferRadius: 0.07)
+        hull.materials = [navyHull]
+        let hN = SCNNode(geometry: hull)
+        hN.position = SCNVector3(0, 0.16, 0)
+        ship.addChildNode(hN)
+
+        // Tapered V-shaped bow prow (+Z)
+        let prow = SCNCone(topRadius: 0.02, bottomRadius: 0.30, height: 0.58)
+        prow.materials = [navyHull]
+        let pN = SCNNode(geometry: prow)
+        pN.eulerAngles.x = .pi / 2
+        pN.scale = SCNVector3(0.95, 1.0, 0.55)
+        pN.position = SCNVector3(0, 0.16, 1.18)
+        ship.addChildNode(pN)
+
+        // Multi-tiered white superstructure decks with illuminated balcony bands
+        let tiers: [(CGFloat, CGFloat, CGFloat, CGFloat, CGFloat)] = [
+            (0.50, 0.16, 1.72, 0.34, -0.06),
+            (0.44, 0.15, 1.44, 0.48, -0.10),
+            (0.36, 0.12, 1.08, 0.60, -0.14)
+        ]
+        for (w, h, l, y, z) in tiers {
+            let deck = SCNBox(width: w, height: h, length: l, chamferRadius: 0.05)
+            deck.materials = [whiteDeck]
+            let dN = SCNNode(geometry: deck)
+            dN.position = SCNVector3(0, y, z)
+            ship.addChildNode(dN)
+
+            let band = SCNBox(width: w + 0.015, height: h * 0.42, length: l * 0.90, chamferRadius: 0.01)
+            band.materials = [cabinGlow]
+            let bN = SCNNode(geometry: band)
+            bN.name = "nightLit"
+            bN.position = SCNVector3(0, y, z)
+            ship.addChildNode(bN)
+        }
+
+        // Forward panoramic navigation bridge
+        let bridge = SCNBox(width: 0.56, height: 0.09, length: 0.22, chamferRadius: 0.03)
+        bridge.materials = [bridgeGlass]
+        let brN = SCNNode(geometry: bridge)
+        brN.position = SCNVector3(0, 0.52, 0.58)
+        ship.addChildNode(brN)
+
+        // Top deck turquoise swimming pool
+        let pool = SCNBox(width: 0.18, height: 0.03, length: 0.36, chamferRadius: 0.01)
+        pool.materials = [mat(hex("#20c4e0"), roughness: 0.1, emission: hex("#20c4e0"))]
+        let plN = SCNNode(geometry: pool)
+        plN.position = SCNVector3(0, 0.665, 0.06)
+        ship.addChildNode(plN)
+
+        // Twin iconic sloped funnels
+        for fz: CGFloat in [-0.24, -0.52] {
+            let funnel = SCNCylinder(radius: 0.095, height: 0.28)
+            funnel.materials = [goldFunnel]
+            let fN = SCNNode(geometry: funnel)
+            fN.position = SCNVector3(0, 0.76, fz)
+            fN.eulerAngles.x = -0.20
+            ship.addChildNode(fN)
+        }
+
+        // Foaming stern wake (-Z)
+        for side: CGFloat in [-1, 1] {
+            let wake = SCNBox(width: 0.08, height: 0.015, length: 1.05, chamferRadius: 0.02)
+            wake.materials = [wakeMat]
+            let wkN = SCNNode(geometry: wake)
+            wkN.position = SCNVector3(side * 0.20, 0.01, -1.45)
+            wkN.eulerAngles.y = -side * 0.16
+            ship.addChildNode(wkN)
+        }
+
         return ship
     }
 
-    private static func buildWaterTaxi() -> SCNNode {
-        let n = SCNNode()
-        let b = SCNBox(width: 0.28, height: 0.14, length: 0.72, chamferRadius: 0.06)
-        b.materials = [mat(NSColor.white, emission: hex("#20a4c8"))]
-        n.addChildNode(SCNNode(geometry: b))
-        return n
+    private static func buildRiverFerry() -> SCNNode {
+        let ferry = SCNNode()
+        let hullMat = mat(NSColor.white, roughness: 0.24)
+        let trimMat = mat(hex("#20a4c8"), roughness: 0.22, emission: hex("#11596e"))
+        let glassMat = mat(hex("#d8f4ff"), roughness: 0.12, metalness: 0.55, emission: hex("#5db8d6"))
+        let wakeMat = mat(NSColor.white, roughness: 0.2, emission: hex("#8ce8ff"), transparency: 0.34)
+
+        // Twin catamaran pontoons
+        for sx: CGFloat in [-0.14, 0.14] {
+            let pontoon = SCNBox(width: 0.10, height: 0.10, length: 0.96, chamferRadius: 0.04)
+            pontoon.materials = [trimMat]
+            let pN = SCNNode(geometry: pontoon)
+            pN.position = SCNVector3(sx, 0.04, 0)
+            ferry.addChildNode(pN)
+        }
+
+        // Main deck & panoramic cabin
+        let deck = SCNBox(width: 0.40, height: 0.09, length: 0.90, chamferRadius: 0.04)
+        deck.materials = [hullMat]
+        let dN = SCNNode(geometry: deck)
+        dN.position = SCNVector3(0, 0.12, -0.02)
+        ferry.addChildNode(dN)
+
+        let cabin = SCNBox(width: 0.34, height: 0.14, length: 0.60, chamferRadius: 0.04)
+        cabin.materials = [glassMat]
+        let cN = SCNNode(geometry: cabin)
+        cN.name = "nightLit"
+        cN.position = SCNVector3(0, 0.22, -0.04)
+        ferry.addChildNode(cN)
+
+        let roof = SCNBox(width: 0.32, height: 0.04, length: 0.54, chamferRadius: 0.02)
+        roof.materials = [hullMat]
+        let rN = SCNNode(geometry: roof)
+        rN.position = SCNVector3(0, 0.30, -0.05)
+        ferry.addChildNode(rN)
+
+        let wake = SCNBox(width: 0.22, height: 0.012, length: 0.62, chamferRadius: 0.02)
+        wake.materials = [wakeMat]
+        let wN = SCNNode(geometry: wake)
+        wN.position = SCNVector3(0, 0.01, -0.75)
+        ferry.addChildNode(wN)
+
+        return ferry
     }
 
-    private static func buildMaglev(color: NSColor) -> SCNNode {
-        let n = SCNNode()
-        let b = SCNCapsule(capRadius: 0.14, height: 1.15)
-        b.materials = [mat(NSColor.white, roughness: 0.15, metalness: 0.7, emission: color)]
-        let bn = SCNNode(geometry: b)
-        bn.eulerAngles.x = .pi / 2
-        n.addChildNode(bn)
-        return n
+    private static func buildCar(color: NSColor) -> SCNNode {
+        let car = SCNNode()
+        let bodyMat = mat(color, roughness: 0.22, metalness: 0.55)
+        let glassMat = mat(hex("#12263a"), roughness: 0.08, metalness: 0.85)
+        let wheelMat = mat(NSColor(calibratedWhite: 0.10, alpha: 1), roughness: 0.85)
+        let headMat = mat(NSColor.white, emission: hex("#fff5cc"))
+        let tailMat = mat(hex("#ff3b30"), emission: hex("#ff3b30"))
+
+        // Lower chassis body
+        let chassis = SCNBox(width: 0.19, height: 0.085, length: 0.42, chamferRadius: 0.025)
+        chassis.materials = [bodyMat]
+        let chN = SCNNode(geometry: chassis)
+        chN.position = SCNVector3(0, 0.06, 0)
+        car.addChildNode(chN)
+
+        // Upper cabin greenhouse
+        let cabin = SCNBox(width: 0.16, height: 0.068, length: 0.22, chamferRadius: 0.02)
+        cabin.materials = [glassMat]
+        let cbN = SCNNode(geometry: cabin)
+        cbN.position = SCNVector3(0, 0.12, -0.02)
+        car.addChildNode(cbN)
+
+        // 4 wheels
+        for sx: CGFloat in [-0.095, 0.095] {
+            for sz: CGFloat in [-0.12, 0.12] {
+                let wh = SCNCylinder(radius: 0.036, height: 0.026)
+                wh.materials = [wheelMat]
+                let wn = SCNNode(geometry: wh)
+                wn.eulerAngles.z = .pi / 2
+                wn.position = SCNVector3(sx, 0.036, sz)
+                car.addChildNode(wn)
+            }
+        }
+
+        // Headlights (+Z) & Taillights (-Z)
+        for sx: CGFloat in [-0.055, 0.055] {
+            let hl = SCNSphere(radius: 0.016)
+            hl.materials = [headMat]
+            let hN = SCNNode(geometry: hl)
+            hN.position = SCNVector3(sx, 0.065, 0.21)
+            car.addChildNode(hN)
+
+            let tl = SCNSphere(radius: 0.015)
+            tl.materials = [tailMat]
+            let tN = SCNNode(geometry: tl)
+            tN.position = SCNVector3(sx, 0.065, -0.21)
+            car.addChildNode(tN)
+        }
+
+        return car
+    }
+
+    private static func buildCoachBus(color: NSColor) -> SCNNode {
+        let bus = SCNNode()
+        let bodyMat = mat(color, roughness: 0.24, metalness: 0.35)
+        let winMat = mat(hex("#ffe3a8"), roughness: 0.12, metalness: 0.5, emission: hex("#d9a959"))
+        let wheelMat = mat(NSColor(calibratedWhite: 0.10, alpha: 1), roughness: 0.85)
+        let headMat = mat(NSColor.white, emission: hex("#fff5cc"))
+        let tailMat = mat(hex("#ff3b30"), emission: hex("#ff3b30"))
+
+        let body = SCNBox(width: 0.22, height: 0.18, length: 0.72, chamferRadius: 0.03)
+        body.materials = [bodyMat]
+        let bN = SCNNode(geometry: body)
+        bN.position = SCNVector3(0, 0.12, 0)
+        bus.addChildNode(bN)
+
+        let windows = SCNBox(width: 0.228, height: 0.068, length: 0.62, chamferRadius: 0.01)
+        windows.materials = [winMat]
+        let wN = SCNNode(geometry: windows)
+        wN.name = "nightLit"
+        wN.position = SCNVector3(0, 0.15, 0.01)
+        bus.addChildNode(wN)
+
+        // Roof HVAC unit
+        let ac = SCNBox(width: 0.13, height: 0.032, length: 0.26, chamferRadius: 0.01)
+        ac.materials = [mat(NSColor(calibratedWhite: 0.88, alpha: 1), roughness: 0.4)]
+        let acN = SCNNode(geometry: ac)
+        acN.position = SCNVector3(0, 0.22, -0.04)
+        bus.addChildNode(acN)
+
+        for sx: CGFloat in [-0.11, 0.11] {
+            for sz: CGFloat in [-0.22, 0.22] {
+                let wh = SCNCylinder(radius: 0.042, height: 0.03)
+                wh.materials = [wheelMat]
+                let wn = SCNNode(geometry: wh)
+                wn.eulerAngles.z = .pi / 2
+                wn.position = SCNVector3(sx, 0.042, sz)
+                bus.addChildNode(wn)
+            }
+        }
+
+        for sx: CGFloat in [-0.065, 0.065] {
+            let hl = SCNSphere(radius: 0.018)
+            hl.materials = [headMat]
+            let hN = SCNNode(geometry: hl)
+            hN.position = SCNVector3(sx, 0.08, 0.36)
+            bus.addChildNode(hN)
+
+            let tl = SCNSphere(radius: 0.016)
+            tl.materials = [tailMat]
+            let tN = SCNNode(geometry: tl)
+            tN.position = SCNVector3(sx, 0.08, -0.36)
+            bus.addChildNode(tN)
+        }
+
+        return bus
     }
 
     private static func makeMist(color: NSColor, rate: CGFloat, speed: CGFloat) -> SCNParticleSystem {
