@@ -30,7 +30,7 @@ struct CameraCommand {
 final class AppState: ObservableObject {
     @Published var selectedCategory: SightCategory = .all
     @Published var selectedSeason: SeasonKind = .winter
-    @Published var timeOfDay: Double = 21.5
+    @Published var timeOfDay: Double = 12.0
     @Published var autoDayCycle: Bool = false
     @Published var activeTransitLayers: Set<TransitLayer> = [.aviation, .maritime, .rail, .urban]
 

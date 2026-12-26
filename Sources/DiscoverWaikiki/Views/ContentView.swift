@@ -2,31 +2,40 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject var appState: AppState
+    var staticSceneImage: NSImage? = nil
     @State private var searchQuery: String = ""
 
     private let dayCycleTimer = Timer.publish(every: 0.05, on: .main, in: .common).autoconnect()
 
     var body: some View {
         ZStack {
-            // Full-Window Real-Scale 3D Continent & Archipelago Flyover Map
-            IsometricSceneView(
-                timeOfDay: appState.timeOfDay,
-                season: appState.selectedSeason,
-                selectedCategory: appState.selectedCategory,
-                activeTransitLayers: appState.activeTransitLayers,
-                selectedSight: appState.selectedSight,
-                itinerarySights: appState.itinerarySights,
-                autoOrbit: appState.autoOrbit,
-                cameraCommand: appState.cameraCommand,
-                cameraToken: appState.cameraToken,
-                telemetry: appState.telemetry,
-                onSelectSight: { sight in
-                    withAnimation(.spring(response: 0.32, dampingFraction: 0.84)) {
-                        appState.selectedSight = sight
+            if let snapshot = staticSceneImage {
+                Image(nsImage: snapshot)
+                    .resizable()
+                    .interpolation(.high)
+                    .aspectRatio(contentMode: .fill)
+                    .ignoresSafeArea()
+            } else {
+                // Full-Window Real-Scale 3D Continent & Archipelago Flyover Map
+                IsometricSceneView(
+                    timeOfDay: appState.timeOfDay,
+                    season: appState.selectedSeason,
+                    selectedCategory: appState.selectedCategory,
+                    activeTransitLayers: appState.activeTransitLayers,
+                    selectedSight: appState.selectedSight,
+                    itinerarySights: appState.itinerarySights,
+                    autoOrbit: appState.autoOrbit,
+                    cameraCommand: appState.cameraCommand,
+                    cameraToken: appState.cameraToken,
+                    telemetry: appState.telemetry,
+                    onSelectSight: { sight in
+                        withAnimation(.spring(response: 0.32, dampingFraction: 0.84)) {
+                            appState.selectedSight = sight
+                        }
                     }
-                }
-            )
-            .ignoresSafeArea()
+                )
+                .ignoresSafeArea()
+            }
 
             // Subtle top vignette so macOS traffic lights & top pills read effortlessly over bright noon water
             VStack {
@@ -185,7 +194,7 @@ struct ContentView: View {
                         } else if appState.timeOfDay < 20.0 {
                             appState.timeOfDay = 21.8 // Lagoon Night
                         } else {
-                            appState.timeOfDay = 13.0 // Tropical Noon
+                            appState.timeOfDay = 12.0 // Tropical Noon
                         }
                     }
                 } label: {

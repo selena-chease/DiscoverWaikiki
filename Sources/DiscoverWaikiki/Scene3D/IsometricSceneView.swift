@@ -144,7 +144,7 @@ struct IsometricSceneView: NSViewRepresentable {
         coord.attach(to: view)
         coord.loadScene(season: season, timeOfDay: timeOfDay)
         coord.syncLayers(activeTransitLayers, force: true)
-        coord.syncBeacons(category: selectedCategory, season: season, selected: selectedSight, force: true)
+        coord.syncBeacons(category: selectedCategory, season: season, selected: selectedSight, itinerary: itinerarySights, force: true)
         coord.syncRoute(itinerarySights)
         coord.setAutoOrbit(autoOrbit)
         return view
@@ -157,14 +157,14 @@ struct IsometricSceneView: NSViewRepresentable {
         if coord.currentSeason != season {
             coord.reloadSeasonPreservingCamera(season: season, timeOfDay: timeOfDay)
             coord.syncLayers(activeTransitLayers, force: true)
-            coord.syncBeacons(category: selectedCategory, season: season, selected: selectedSight, force: true)
+            coord.syncBeacons(category: selectedCategory, season: season, selected: selectedSight, itinerary: itinerarySights, force: true)
             coord.syncRoute(itinerarySights)
         } else {
             if abs(coord.currentHour - timeOfDay) > 0.01 {
                 coord.updateTimeOfDay(timeOfDay)
             }
             coord.syncLayers(activeTransitLayers, force: false)
-            coord.syncBeacons(category: selectedCategory, season: season, selected: selectedSight, force: false)
+            coord.syncBeacons(category: selectedCategory, season: season, selected: selectedSight, itinerary: itinerarySights, force: false)
             coord.syncRoute(itinerarySights)
         }
 
@@ -182,7 +182,7 @@ struct IsometricSceneView: NSViewRepresentable {
         let telemetry: CameraTelemetry
         var onSelectSight: (WaikikiSight) -> Void
         var currentSeason: SeasonKind?
-        var currentHour: Double = 21.5
+        var currentHour: Double = 12.0
         var lastToken: UUID = UUID()
 
         private weak var scnView: FlyoverSCNView?
@@ -570,17 +570,18 @@ struct IsometricSceneView: NSViewRepresentable {
         }
 
         private func setupSelectionRing(in scene: SCNScene) {
-            let torus = SCNTorus(ringRadius: 1.9, pipeRadius: 0.11)
+            let torus = SCNTorus(ringRadius: 1.05, pipeRadius: 0.038)
             let m = SCNMaterial()
             m.lightingModel = .physicallyBased
             m.diffuse.contents = NSColor(calibratedRed: 0.98, green: 0.80, blue: 0.42, alpha: 1)
             m.emission.contents = NSColor(calibratedRed: 0.98, green: 0.80, blue: 0.42, alpha: 1)
+            m.transparency = 0.72
             torus.materials = [m]
             let ring = SCNNode(geometry: torus)
             ring.isHidden = true
             ring.runAction(SCNAction.repeatForever(SCNAction.sequence([
-                SCNAction.scale(to: 1.2, duration: 0.85),
-                SCNAction.scale(to: 0.9, duration: 0.85)
+                SCNAction.scale(to: 1.12, duration: 0.95),
+                SCNAction.scale(to: 0.94, duration: 0.95)
             ])))
             scene.rootNode.addChildNode(ring)
             selectionRing = ring
@@ -594,8 +595,10 @@ struct IsometricSceneView: NSViewRepresentable {
             }
         }
 
-        func syncBeacons(category: SightCategory, season: SeasonKind, selected: WaikikiSight?, force: Bool) {
-            let key = "\(category.rawValue)|\(season.rawValue)|\(selected?.id ?? "none")"
+        func syncBeacons(category: SightCategory, season: SeasonKind, selected: WaikikiSight?, itinerary: [WaikikiSight], force: Bool) {
+            let routeSet = Set(itinerary.map { $0.id })
+            let routeKey = itinerary.map { $0.id }.joined(separator: ",")
+            let key = "\(category.rawValue)|\(season.rawValue)|\(selected?.id ?? "none")|\(routeKey)"
             if !force, key == lastBeaconKey { return }
             lastBeaconKey = key
 
@@ -603,26 +606,32 @@ struct IsometricSceneView: NSViewRepresentable {
             SCNTransaction.animationDuration = 0.20
             for sight in WaikikiData.sights {
                 guard let beacon = beaconNodes[sight.id] else { continue }
-                let matches = (category == .all || sight.category == category)
                 let isSel = (selected?.id == sight.id)
-                let peak = sight.isPeak(in: season)
+                let inRoute = routeSet.contains(sight.id)
+                let matchesFilteredCategory = (category != .all && sight.category == category)
 
                 if isSel {
-                    beacon.opacity = 1.0
-                    beacon.scale = SCNVector3(1.5, 1.5, 1.5)
-                } else if matches {
-                    beacon.opacity = peak ? 1.0 : 0.62
-                    let sc: CGFloat = peak ? 1.15 : 0.85
-                    beacon.scale = SCNVector3(sc, sc, sc)
+                    beacon.isHidden = false
+                    beacon.opacity = 0.95
+                    beacon.scale = SCNVector3(1.0, 1.0, 1.0)
+                } else if inRoute {
+                    beacon.isHidden = false
+                    beacon.opacity = 0.85
+                    beacon.scale = SCNVector3(0.82, 0.82, 0.82)
+                } else if matchesFilteredCategory {
+                    beacon.isHidden = false
+                    beacon.opacity = sight.isPeak(in: season) ? 0.88 : 0.65
+                    beacon.scale = SCNVector3(0.78, 0.78, 0.78)
                 } else {
-                    beacon.opacity = 0.14
-                    beacon.scale = SCNVector3(0.5, 0.5, 0.5)
+                    // Keep the default map uncluttered — landmarks remain directly clickable
+                    beacon.isHidden = true
+                    beacon.opacity = 0.0
                 }
             }
             SCNTransaction.commit()
 
             if let sel = selected {
-                selectionRing?.position = SCNVector3(CGFloat(sel.x), 0.82, CGFloat(sel.z))
+                selectionRing?.position = SCNVector3(CGFloat(sel.x), 0.80, CGFloat(sel.z))
                 selectionRing?.isHidden = false
             } else {
                 selectionRing?.isHidden = true

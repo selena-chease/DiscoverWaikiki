@@ -6,6 +6,17 @@ struct DiscoverWaikikiApp: App {
     @StateObject private var appState = AppState()
 
     init() {
+        let args = CommandLine.arguments
+        if let idx = args.firstIndex(of: "--export-screenshots"), idx + 1 < args.count {
+            let outDir = args[idx + 1]
+            NSApplication.shared.setActivationPolicy(.accessory)
+            DispatchQueue.main.async {
+                ScreenshotExporter.exportAll(to: outDir)
+                exit(0)
+            }
+            return
+        }
+
         NSApplication.shared.setActivationPolicy(.regular)
         if let iconURL = Bundle.main.url(forResource: "AppIcon", withExtension: "icns"),
            let iconImage = NSImage(contentsOf: iconURL) {
